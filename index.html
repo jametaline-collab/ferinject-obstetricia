@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ferinject® — Algoritmo Obstetricia HJNC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,300&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #fdf6f0;
+    --surface:  #fff8f4;
+    --card:     #ffffff;
+    --raised:   #fef2ec;
+    --border:   #f0d9ce;
+    --border2:  #e8c4b4;
+    --accent:   #c0152a;
+    --accentL:  #e0182f;
+    --accentXL: #f87171;
+    --green:    #0f7a4e;
+    --greenL:   #16a06a;
+    --amber:    #b45309;
+    --amberL:   #d97706;
+    --red:      #c0152a;
+    --redL:     #e0182f;
+    --text:     #1a0a08;
+    --soft:     #5c3028;
+    --muted:    #a07060;
+    --mono:     'JetBrains Mono', monospace;
+    --sans:     'Outfit', sans-serif;
+    --serif:    'Fraunces', serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px 80px;
+    background-image:
+      radial-gradient(circle at 20% 10%, #f9d5cc55 0%, transparent 45%),
+      radial-gradient(circle at 80% 90%, #f5c0b022 0%, transparent 45%);
+  }
+
+  .wrap { width: 100%; max-width: 580px; }
+
+  /* ── Header ── */
+  .header { text-align: center; margin-bottom: 32px; }
+  .header-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #fff; border: 1px solid var(--border2);
+    border-radius: 8px; padding: 5px 16px; margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(192,21,42,.08);
+  }
+  .chip-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .chip-label { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .1em; }
+  .header h1 {
+    font-family: var(--serif); font-size: 32px; font-weight: 900;
+    color: var(--accent); line-height: 1.1; margin-bottom: 6px;
+    font-style: italic;
+    text-shadow: 0 2px 16px rgba(192,21,42,.12);
+  }
+  .header p { font-size: 12.5px; color: var(--muted); }
+
+  /* ── Card ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 28px 24px;
+    box-shadow: 0 2px 4px rgba(192,21,42,.04), 0 12px 40px rgba(192,21,42,.09);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), #ff6b6b, var(--accent));
+  }
+
+  /* ── Progress ── */
+  .progress { display: flex; gap: 5px; margin-bottom: 28px; }
+  .progress-seg {
+    flex: 1; height: 3px; border-radius: 2px;
+    background: var(--border2); transition: background .3s;
+  }
+  .progress-seg.active { background: var(--accent); }
+
+  /* ── Step header ── */
+  .step-tag {
+    display: inline-block;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .09em;
+    color: var(--accent); border: 1px solid var(--border2);
+    background: rgba(192,21,42,.06);
+    border-radius: 5px; padding: 2px 10px; margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .step-title {
+    font-family: var(--serif); font-size: 22px; font-weight: 900;
+    color: var(--text); margin-bottom: 3px; font-style: italic;
+  }
+  .step-sub { font-size: 12.5px; color: var(--soft); margin-bottom: 22px; }
+
+  /* ── Section label ── */
+  .sec-label {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .09em;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 9px;
+  }
+
+  /* ── Inputs ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  .field { display: flex; flex-direction: column; gap: 7px; }
+  .field label { font-size: 12.5px; color: var(--soft); font-weight: 600; }
+  .field-hint { font-size: 11.5px; color: var(--muted); margin-top: -3px; }
+  .input-row { display: flex; align-items: center; gap: 8px; }
+  .num-input {
+    background: var(--surface);
+    border: 1.5px solid var(--border2);
+    border-radius: 8px; padding: 10px 13px;
+    color: var(--text); font-size: 16px; font-family: var(--mono);
+    width: 110px; outline: none;
+    transition: border-color .15s;
+    -moz-appearance: textfield;
+  }
+  .num-input::-webkit-outer-spin-button,
+  .num-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .num-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(192,21,42,.1); }
+  .unit { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+  /* Hb display */
+  .hb-display {
+    background: var(--surface); border: 1.5px solid var(--border2);
+    border-radius: 8px; padding: 9px 13px;
+    font-family: var(--mono); font-size: 20px; font-weight: 700;
+    color: var(--text); display: inline-block;
+  }
+
+  /* ── Tag badge ── */
+  .tag {
+    display: inline-block; border-radius: 5px;
+    padding: 2px 9px; font-size: 11px; font-weight: 700; letter-spacing: .06em;
+    border: 1px solid; margin-top: 4px;
+  }
+
+  /* ── Radio options ── */
+  .radio-group { display: flex; flex-direction: column; gap: 7px; margin-bottom: 18px; }
+  .radio-opt {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 13px; border-radius: 9px; cursor: pointer;
+    border: 1.5px solid var(--border);
+    transition: border-color .15s, background .15s;
+    background: var(--surface);
+  }
+  .radio-opt:hover { border-color: var(--border2); }
+  .radio-opt.selected { border-color: var(--accent); background: rgba(192,21,42,.05); }
+  .radio-dot {
+    width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid var(--border2); margin-top: 3px;
+    transition: all .15s; background: transparent;
+  }
+  .radio-opt.selected .radio-dot { border-color: var(--accent); background: var(--accent); }
+  .radio-text { flex: 1; }
+  .radio-main { font-size: 13.5px; color: var(--text); font-weight: 500; }
+  .radio-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* ── Alerts ── */
+  .alert {
+    display: flex; gap: 9px; align-items: flex-start;
+    padding: 11px 14px; border-radius: 9px; border: 1px solid;
+    font-size: 13px; color: var(--soft); line-height: 1.55;
+    margin-bottom: 10px;
+  }
+  .alert-icon { font-weight: 800; font-size: 13px; margin-top: 1px; flex-shrink: 0; }
+  .alert-info    { background: rgba(192,21,42,.05);  border-color: rgba(192,21,42,.2); }
+  .alert-info .alert-icon    { color: var(--accent); }
+  .alert-warning { background: rgba(180,83,9,.07);   border-color: rgba(180,83,9,.25); }
+  .alert-warning .alert-icon { color: var(--amberL); }
+  .alert-danger  { background: rgba(192,21,42,.07);  border-color: rgba(192,21,42,.3); }
+  .alert-danger .alert-icon  { color: var(--red); }
+  .alert-success { background: rgba(15,122,78,.07);  border-color: rgba(15,122,78,.25); }
+  .alert-success .alert-icon { color: var(--greenL); }
+
+  /* ── Result banner ── */
+  .result-banner {
+    border-radius: 13px; border: 2px solid; padding: 18px 20px; margin-bottom: 22px;
+  }
+  .result-dot-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+  .result-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .result-code { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .09em; }
+  .result-detail { font-size: 13.5px; color: var(--soft); line-height: 1.6; }
+
+  /* ── Criteria list ── */
+  .criteria-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px; }
+  .crit-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 11px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .crit-item.ok { background: rgba(15,122,78,.06); border-color: rgba(15,122,78,.2); }
+  .crit-check { font-weight: 800; font-size: 12px; width: 14px; text-align: center; }
+  .crit-item.ok .crit-check { color: var(--greenL); }
+  .crit-item:not(.ok) .crit-check { color: var(--border2); }
+  .crit-text { font-size: 13px; }
+  .crit-item.ok .crit-text { color: var(--text); }
+  .crit-item:not(.ok) .crit-text { color: var(--muted); }
+
+  /* ── Buttons ── */
+  .btn-row { display: flex; gap: 10px; margin-top: 8px; }
+  .btn {
+    flex: 1; padding: 13px 18px; border-radius: 10px; cursor: pointer;
+    font-size: 14.5px; font-weight: 700; font-family: var(--sans);
+    letter-spacing: .02em; border: none; transition: all .15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--accentL); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(192,21,42,.3); }
+  .btn-primary:disabled { background: var(--border2); color: var(--muted); cursor: not-allowed; }
+  .btn-ghost {
+    background: transparent; color: var(--soft);
+    border: 1.5px solid var(--border2);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── Via selector ── */
+  .via-row { display: flex; gap: 8px; margin-bottom: 20px; }
+  .via-btn {
+    flex: 1; padding: 11px 13px; border-radius: 9px; cursor: pointer;
+    text-align: left; border: 1.5px solid var(--border); background: var(--surface);
+    transition: all .15s; font-family: var(--sans);
+  }
+  .via-btn.active { border-color: var(--accent); background: rgba(192,21,42,.05); }
+  .via-btn-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .via-btn.active .via-btn-title { color: var(--accent); }
+  .via-btn-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── Result cards ── */
+  .res-card {
+    border-radius: 12px; border: 1.5px solid; padding: 17px 19px; margin-bottom: 14px;
+  }
+  .res-card-title {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+
+  /* ── Pill rows ── */
+  .pill { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .pill:last-child { border-bottom: none; }
+  .pill-label { font-size: 13px; color: var(--soft); }
+  .pill-val { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--soft); }
+  .pill-val.hi { font-weight: 700; color: var(--text); font-size: 15px; }
+
+  /* ── Prescripción box ── */
+  .rx-box {
+    background: var(--raised); border: 1px solid var(--border2); border-radius: 8px;
+    padding: 12px 14px; margin-top: 13px; font-family: var(--mono); font-size: 12.5px;
+    color: var(--soft); line-height: 1.9; white-space: pre-line;
+  }
+  .rx-label { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: .08em; margin-bottom: 6px; }
+
+  /* ── Tabla 1 ── */
+  .tabla1 {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 13px 15px; margin-bottom: 20px;
+    overflow-x: auto;
+  }
+  .tabla1 table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11.5px; }
+  .tabla1 th {
+    padding: 5px 8px; color: var(--soft); font-weight: 700;
+    background: rgba(0,0,0,.03); border-radius: 3px; text-align: center;
+  }
+  .tabla1 td { padding: 5px 8px; color: var(--muted); text-align: center; }
+  .tabla1 tr.active-row td { background: rgba(192,21,42,.1); color: var(--accent); font-weight: 700; }
+  .tabla1 td:first-child { text-align: left; }
+
+  /* ── Dosis2 separator ── */
+  .dosis2-sep { border-top: 1px solid var(--border); margin: 16px 0 14px; padding-top: 14px; }
+  .dosis2-title { font-size: 12px; color: var(--soft); font-weight: 700; margin-bottom: 9px; }
+  .dosis2-title span { color: var(--muted); font-weight: 400; }
+
+  /* ── Screen management ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── Footer ── */
+  .footer { text-align: center; margin-top: 18px; font-size: 11px; color: var(--muted); }
+
+  .chk-dot {
+    border-radius: 4px !important; /* cuadrado para checkboxes */
+    border: 2px solid var(--border2) !important;
+  }
+  .chk-opt.selected .chk-dot {
+    border-color: var(--accent) !important;
+    background: var(--accent) !important;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .screen.active { animation: fadeUp .25s ease; }
+
+  /* ── Responsive ── */
+  @media (max-width: 480px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .card { padding: 22px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-chip">
+      <div class="chip-dot" style="background:#ef4444"></div>
+      <div class="chip-dot" style="background:#f59e0b"></div>
+      <div class="chip-dot" style="background:#10b981"></div>
+      <span class="chip-label" style="margin-left:4px">OBSTETRICIA · HJNC</span>
+    </div>
+    <h1>Fierro Endovenoso</h1>
+    <p>Ferinject® · Carboximaltosa férrica 50 mg/mL · Ficha técnica AEMPS</p>
+  </div>
+
+  <!-- Card principal -->
+  <div class="card">
+    <!-- Progress bar -->
+    <div class="progress">
+      <div class="progress-seg active" id="prog1"></div>
+      <div class="progress-seg" id="prog2"></div>
+      <div class="progress-seg" id="prog3"></div>
+    </div>
+
+    <!-- ═══ PANTALLA 1: SCREENING ═══ -->
+    <div class="screen active" id="s1">
+      <span class="step-tag">Paso 1 — Screening</span>
+      <div class="step-title">Evaluación inicial</div>
+      <p class="step-sub">Selección de candidatas a Ferinject®</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="ega">EGA</label>
+          <div class="input-row">
+            <input class="num-input" type="number" id="ega" min="14" max="42" step="1" placeholder="—" oninput="updateScreening()">
+            <span class="unit">sem</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="hb">Hemoglobina</label>
+          <div class="input-row">
+            <input class="num-input" type="number" id="hb" min="4" max="18" step="0.1" placeholder="—" oninput="updateScreening()">
+            <span class="unit">g/dL</span>
+          </div>
+          <div id="hb-tag"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="ferritina">Ferritina sérica</label>
+          <div class="input-row">
+            <input class="num-input" type="number" id="ferritina" min="0" max="500" step="1" placeholder="—" oninput="updateScreening()">
+            <span class="unit">μg/L</span>
+          </div>
+          <div id="ferr-tag"></div>
+        </div>
+        <div class="field">
+          <label for="sat">Sat. transferrina</label>
+          <div class="input-row">
+            <input class="num-input" type="number" id="sat" min="0" max="60" step="1" placeholder="—" oninput="updateScreening()">
+            <span class="unit">%</span>
+          </div>
+          <span class="field-hint">Opcional — &lt;20% apoya def. funcional</span>
+        </div>
+      </div>
+
+      <div id="ferr-alert"></div>
+
+      <!-- Radio: criterio Fe -->
+      <div class="sec-label">Criterio diagnóstico de deficiencia de hierro</div>
+      <div class="radio-group" id="rg-criterio">
+        <div class="radio-opt" onclick="selectRadio('criterio','confirmada',this)">
+          <div class="radio-dot"></div>
+          <div class="radio-text">
+            <div class="radio-main">Deficiencia de Fe confirmada analíticamente</div>
+            <div class="radio-sub">Ferritina baja ± sat. transferrina &lt;20% ± VCM bajo</div>
+          </div>
+        </div>
+        <div class="radio-opt" onclick="selectRadio('criterio','funcional',this)">
+          <div class="radio-dot"></div>
+          <div class="radio-text">
+            <div class="radio-main">Deficiencia funcional posible</div>
+            <div class="radio-sub">Ferritina 30–100 + anemia + sat. transferrina &lt;20%</div>
+          </div>
+        </div>
+        <div class="radio-opt" onclick="selectRadio('criterio','no_confirmada',this)">
+          <div class="radio-dot"></div>
+          <div class="radio-text">
+            <div class="radio-main">No confirmada / otra etiología</div>
+            <div class="radio-sub">Anemia no atribuible a déficit de Fe</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Radio: contraindicación -->
+      <div class="sec-label">Contraindicaciones para Ferinject®</div>
+      <div class="radio-group" id="rg-contra">
+        <div class="radio-opt" onclick="selectRadio('contra','ninguna',this)">
+          <div class="radio-dot"></div>
+          <div class="radio-text"><div class="radio-main">Sin contraindicaciones</div></div>
+        </div>
+        <div class="radio-opt" onclick="selectRadio('contra','hipersensibilidad',this)">
+          <div class="radio-dot"></div>
+          <div class="radio-text">
+            <div class="radio-main">Hipersensibilidad conocida a hierros IV</div>
+            <div class="radio-sub">Incluye carboximaltosa férrica u otros preparados parenterales de hierro</div>
+          </div>
+        </div>
+        <div class="radio-opt" onclick="selectRadio('contra','no_ferropenica',this)">
+          <div class="radio-dot"></div>
+          <div class="radio-text">
+            <div class="radio-main">Anemia no atribuida a déficit de hierro</div>
+            <div class="radio-sub">Ej. anemia hemolítica, megaloblástica, aplásica</div>
+          </div>
+        </div>
+        <div class="radio-opt" onclick="selectRadio('contra','sobrecarga',this)">
+          <div class="radio-dot"></div>
+          <div class="radio-text">
+            <div class="radio-main">Sobrecarga de hierro / trastorno en utilización</div>
+            <div class="radio-sub">Hemocromatosis, hemoferritinemia, PCT</div>
+          </div>
+        </div>
+        <div class="radio-opt" onclick="selectRadio('contra','primer_trimestre',this)">
+          <div class="radio-dot"></div>
+          <div class="radio-text">
+            <div class="radio-main">EGA &lt; 14 semanas (primer trimestre)</div>
+            <div class="radio-sub">Datos de seguridad insuficientes — usar hierro oral</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checkboxes: indicación clínica -->
+      <div class="sec-label">Indicación clínica <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(seleccione todas las que apliquen)</span></div>
+      <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:18px" id="rg-indicaciones">
+        <label class="radio-opt chk-opt" onclick="toggleIndicacion('hb9',this)">
+          <div class="radio-dot chk-dot" id="chk-hb9"></div>
+          <div class="radio-text">
+            <div class="radio-main">Hb &lt; 9 g/dL en 2.° o 3.° trimestre</div>
+            <div class="radio-sub">Anemia moderada-severa con indicación de reposición urgente</div>
+          </div>
+        </label>
+        <label class="radio-opt chk-opt" onclick="toggleIndicacion('ferropenia34',this)">
+          <div class="radio-dot chk-dot" id="chk-ferropenia34"></div>
+          <div class="radio-text">
+            <div class="radio-main">Ferropenia con o sin anemia · EGA &gt; 34 semanas</div>
+            <div class="radio-sub">Tiempo insuficiente para respuesta al fierro oral antes del parto</div>
+          </div>
+        </label>
+        <label class="radio-opt chk-opt" onclick="toggleIndicacion('bypass',this)">
+          <div class="radio-dot chk-dot" id="chk-bypass"></div>
+          <div class="radio-text">
+            <div class="radio-main">Bypass gástrico u otra cirugía metabólica</div>
+            <div class="radio-sub">Mala absorción de fierro oral por alteración anatómica del tracto GI superior</div>
+          </div>
+        </label>
+        <label class="radio-opt chk-opt" onclick="toggleIndicacion('intolerancia',this)">
+          <div class="radio-dot chk-dot" id="chk-intolerancia"></div>
+          <div class="radio-text">
+            <div class="radio-main">Sin respuesta a fierro oral o intolerancia a esta vía</div>
+            <div class="radio-sub">Falta de respuesta en 4–8 semanas, efectos GI intolerables o mala adherencia</div>
+          </div>
+        </label>
+        <label class="radio-opt chk-opt" onclick="toggleIndicacion('urgencia',this)">
+          <div class="radio-dot chk-dot" id="chk-urgencia"></div>
+          <div class="radio-text">
+            <div class="radio-main">Necesidad de corrección rápida</div>
+            <div class="radio-sub">Anemia severa sintomática, parto próximo o descompensación clínica</div>
+          </div>
+        </label>
+        <label class="radio-opt chk-opt" onclick="toggleIndicacion('ninguna_ind',this)">
+          <div class="radio-dot chk-dot" id="chk-ninguna_ind"></div>
+          <div class="radio-text">
+            <div class="radio-main">Ninguna indicación clínica presente</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-s1" onclick="goTo(2)" disabled>Evaluar indicación →</button>
+      </div>
+    </div><!-- /s1 -->
+
+
+    <!-- ═══ PANTALLA 2: INDICACIÓN ═══ -->
+    <div class="screen" id="s2">
+      <span class="step-tag">Paso 2 — Indicación</span>
+      <div class="step-title">Resultado de evaluación</div>
+      <p class="step-sub">Criterios según ficha técnica Ferinject® (sección 4.1 y 4.3)</p>
+
+      <div class="result-banner" id="result-banner">
+        <div class="result-dot-row">
+          <div class="result-dot" id="result-dot"></div>
+          <div class="result-code" id="result-code"></div>
+        </div>
+        <div class="result-detail" id="result-detail"></div>
+      </div>
+
+      <div class="sec-label">Criterios evaluados</div>
+      <div class="criteria-list" id="criteria-list"></div>
+
+      <div id="s2-alerts"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goTo(1)">← Atrás</button>
+        <button class="btn btn-primary" id="btn-s2" onclick="goTo(3)" disabled>Calcular dosis →</button>
+      </div>
+    </div><!-- /s2 -->
+
+
+    <!-- ═══ PANTALLA 3: DOSIS ═══ -->
+    <div class="screen" id="s3">
+      <span class="step-tag">Paso 3 — Dosificación</span>
+      <div class="step-title">Cálculo de dosis Ferinject®</div>
+      <p class="step-sub">Tablas 1, 2 y 3 — Ficha técnica oficial AEMPS</p>
+
+      <!-- Tabla 1 referencia -->
+      <div class="tabla1">
+        <div class="sec-label" style="margin-bottom:8px">Tabla 1 — Hierro total necesario</div>
+        <table id="tabla1">
+          <tr>
+            <th>Hb (g/dL)</th><th>&lt; 35 kg</th><th>35 – &lt;70 kg</th><th>≥ 70 kg</th>
+          </tr>
+          <tr id="t1r1">
+            <td>&lt; 10</td><td>30 mg/kg</td><td>1.500 mg</td><td>2.000 mg</td>
+          </tr>
+          <tr id="t1r2">
+            <td>10 – &lt;14</td><td>15 mg/kg</td><td>1.000 mg</td><td>1.500 mg</td>
+          </tr>
+          <tr id="t1r3">
+            <td>≥ 14</td><td>15 mg/kg</td><td>500 mg</td><td>500 mg</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="peso">Peso pregestacional</label>
+          <div class="input-row">
+            <input class="num-input" type="number" id="peso" min="35" max="160" step="0.5" placeholder="—" oninput="calcDosis()">
+            <span class="unit">kg</span>
+          </div>
+          <span class="field-hint">Usar peso previo al embarazo para el cálculo (ficha técnica)</span>
+        </div>
+        <div class="field">
+          <label>Hb actual (confirmada)</label>
+          <div class="hb-display" id="hb-disp">— g/dL</div>
+        </div>
+      </div>
+
+      <div class="sec-label">Vía de administración</div>
+      <div class="via-row">
+        <button class="via-btn" id="via-perf" onclick="setVia('perfusion')">
+          <div class="via-btn-title">Perfusión IV</div>
+          <div class="via-btn-sub">Máx 20 mg/kg · diluida en SF 0.9%</div>
+        </button>
+        <button class="via-btn" id="via-inj" onclick="setVia('inyeccion')">
+          <div class="via-btn-title">Inyección IV</div>
+          <div class="via-btn-sub">Máx 15 mg/kg · sin diluir</div>
+        </button>
+      </div>
+
+      <div id="dosis-result"></div>
+      <div id="dosis-vigilancia"></div>
+      <div id="dosis-seguimiento"></div>
+
+      <div id="dosis-hint" class="alert alert-info" style="display:none">
+        <div class="alert-icon">ℹ</div>
+        <div>Ingrese el peso pregestacional para calcular el plan de dosificación.</div>
+      </div>
+
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn btn-ghost" onclick="goTo(2)">← Modificar datos</button>
+      </div>
+    </div><!-- /s3 -->
+
+  </div><!-- /card -->
+
+  <div class="footer">Ficha técnica Ferinject® AEMPS — Secciones 4.1, 4.2, 4.3 — Tablas 1, 2 y 3</div>
+</div><!-- /wrap -->
+
+<script>
+// ─── State ────────────────────────────────────────────────────────────────────
+const state = {
+  ega: null, hb: null, ferritina: null, sat: null,
+  criterio: null, contra: null,
+  indicaciones: new Set(),   // checkboxes indicación clínica
+  peso: null, via: 'perfusion',
+};
+
+// ─── Navigation ──────────────────────────────────────────────────────────────
+function goTo(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s' + n).classList.add('active');
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('prog' + i).classList.toggle('active', i <= n);
+  }
+  if (n === 2) renderIndicacion();
+  if (n === 3) {
+    document.getElementById('hb-disp').textContent = (state.hb ?? '—') + ' g/dL';
+    setVia('perfusion');
+    calcDosis();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── Radio logic ─────────────────────────────────────────────────────────────
+function selectRadio(group, value, el) {
+  document.querySelectorAll(`#rg-${group} .radio-opt`).forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  state[group] = value;
+  checkS1();
+}
+
+// ─── Screening logic ──────────────────────────────────────────────────────────
+function updateScreening() {
+  state.ega  = parseFloat(document.getElementById('ega').value) || null;
+  state.hb   = parseFloat(document.getElementById('hb').value)  || null;
+  state.ferritina = parseFloat(document.getElementById('ferritina').value) || null;
+  state.sat  = parseFloat(document.getElementById('sat').value)  || null;
+
+  // Hb tag
+  const hbTag = document.getElementById('hb-tag');
+  if (state.hb !== null) {
+    const { label, color } = clasAnemia(state.hb);
+    hbTag.innerHTML = tag(label, color);
+  } else { hbTag.innerHTML = ''; }
+
+  // Ferritina tag
+  const fTag = document.getElementById('ferr-tag');
+  if (state.ferritina !== null) {
+    const { label, color } = clasFerritina(state.ferritina, state.hb);
+    fTag.innerHTML = tag(label, color);
+  } else { fTag.innerHTML = ''; }
+
+  // Ferritina alert
+  const fAlert = document.getElementById('ferr-alert');
+  if (state.ferritina !== null && state.ferritina >= 100) {
+    fAlert.innerHTML = alert_html('warning', 'Ferritina ≥100 μg/L: descartar anemia no ferropénica. Ferinject contraindicado en anemias no atribuidas a déficit de hierro (ficha técnica sección 4.3).');
+  } else { fAlert.innerHTML = ''; }
+
+  checkS1();
+}
+
+function clasAnemia(hb) {
+  if (hb < 7)   return { label:'Anemia severa',  color:'var(--red)' };
+  if (hb < 10)  return { label:'Anemia moderada', color:'var(--red)' };
+  if (hb < 11)  return { label:'Anemia leve',     color:'var(--amber)' };
+  if (hb < 11.5)return { label:'Límite bajo',     color:'var(--amber)' };
+  return { label:'Normal', color:'var(--green)' };
+}
+function clasFerritina(f, hb) {
+  if (f < 15) return { label:'Depleción severa', color:'var(--red)' };
+  if (f < 30) return { label:'Deficiencia de Fe', color:'var(--red)' };
+  if (f < 100 && hb && hb < 11.5) return { label:'Deficiencia funcional posible', color:'var(--amber)' };
+  return { label:'Depósitos posiblemente normales', color:'var(--green)' };
+}
+
+function tag(label, color) {
+  return `<span class="tag" style="color:${color};border-color:${color}44;background:${color}18">${label}</span>`;
+}
+
+function toggleIndicacion(key, el) {
+  // Si selecciona "ninguna_ind", deselecciona el resto y viceversa
+  if (key === 'ninguna_ind') {
+    state.indicaciones.clear();
+    document.querySelectorAll('.chk-opt').forEach(o => o.classList.remove('selected'));
+    document.querySelectorAll('.chk-dot').forEach(d => d.style.background = '');
+    el.classList.add('selected');
+    document.getElementById('chk-ninguna_ind').style.background = 'var(--accent)';
+    state.indicaciones.add('ninguna_ind');
+  } else {
+    // Quitar "ninguna" si estaba
+    state.indicaciones.delete('ninguna_ind');
+    const ningEl = document.getElementById('chk-ninguna_ind');
+    ningEl.closest('.chk-opt').classList.remove('selected');
+    ningEl.style.background = '';
+
+    if (state.indicaciones.has(key)) {
+      state.indicaciones.delete(key);
+      el.classList.remove('selected');
+      document.getElementById('chk-' + key).style.background = '';
+    } else {
+      state.indicaciones.add(key);
+      el.classList.add('selected');
+      document.getElementById('chk-' + key).style.background = 'var(--accent)';
+      document.getElementById('chk-' + key).style.borderColor = 'var(--accent)';
+    }
+  }
+  checkS1();
+}
+
+function checkS1() {
+  const ok = state.ega && state.hb && state.ferritina &&
+    state.criterio && state.contra && state.indicaciones.size > 0;
+  document.getElementById('btn-s1').disabled = !ok;
+}
+
+// ─── Indicación ───────────────────────────────────────────────────────────────
+function renderIndicacion() {
+  const { ega, hb, ferritina, criterio, contra, indicaciones } = state;
+  const ind = indicaciones;
+
+  const tieneIndicacion = ind.has('hb9') || ind.has('ferropenia34') ||
+    ind.has('bypass') || ind.has('intolerancia') || ind.has('urgencia');
+
+  let res, hexColor, detail, canCalc = false;
+
+  if (contra !== 'ninguna') {
+    const msg = {
+      hipersensibilidad: 'Hipersensibilidad conocida a hierros IV — contraindicación absoluta (ficha técnica sección 4.3).',
+      no_ferropenica: 'Anemia no atribuida a déficit de hierro — Ferinject contraindicado (sección 4.3).',
+      sobrecarga: 'Sobrecarga de hierro o trastorno en utilización del hierro — contraindicación absoluta.',
+      primer_trimestre: 'EGA <14 semanas: datos de seguridad insuficientes. Usar hierro oral hasta 2.° trimestre.',
+    };
+    res = 'CONTRAINDICADO'; hexColor = 'var(--red)'; detail = msg[contra] || '';
+  } else if (criterio === 'no_confirmada') {
+    res = 'NO INDICADO'; hexColor = 'var(--amber)';
+    detail = 'El déficit de hierro no está confirmado analíticamente. Ferinject requiere diagnóstico analítico de deficiencia de Fe (sección 4.1).';
+  } else if (ind.has('ninguna_ind') || !tieneIndicacion) {
+    res = 'SIN INDICACIÓN CLÍNICA'; hexColor = 'var(--amber)';
+    detail = 'No se seleccionó ninguna indicación clínica para fierro EV. Evaluar inicio o continuación de fierro oral y reevaluar en 4–8 semanas.';
+  } else if (criterio !== 'no_confirmada' && contra === 'ninguna' && tieneIndicacion) {
+    res = 'FERINJECT INDICADO'; hexColor = 'var(--green)'; canCalc = true;
+    detail = 'Criterios de indicación clínica cumplidos. Déficit de hierro confirmado analíticamente con condición que justifica la vía parenteral.';
+  } else {
+    res = 'EVALUAR INDIVIDUALMENTE'; hexColor = 'var(--amber)'; canCalc = true;
+    detail = 'Criterios no concluyentes. Valore en contexto clínico: EGA, severidad de anemia y tiempo hasta el parto.';
+  }
+
+  // Banner
+  document.getElementById('result-banner').style.borderColor = hexColor + '44';
+  document.getElementById('result-banner').style.background  = hexColor + '12';
+  document.getElementById('result-dot').style.background = hexColor;
+  document.getElementById('result-code').style.color = hexColor;
+  document.getElementById('result-code').textContent = res;
+  document.getElementById('result-detail').textContent = detail;
+
+  // Criteria
+  const criteria = [
+    { label: 'Déficit de Fe confirmado analíticamente',         ok: criterio !== 'no_confirmada' },
+    { label: 'Sin contraindicaciones para Ferinject®',           ok: contra === 'ninguna' },
+    { label: 'EGA ≥ 14 semanas',                                 ok: ega >= 14 },
+    { label: 'Hb < 9 g/dL en 2.° o 3.° trimestre',              ok: ind.has('hb9') },
+    { label: 'Ferropenia + EGA > 34 sem',                        ok: ind.has('ferropenia34') },
+    { label: 'Cirugía metabólica / bypass (mala absorción)',      ok: ind.has('bypass') },
+    { label: 'Sin respuesta / intolerancia a fierro oral',        ok: ind.has('intolerancia') },
+    { label: 'Necesidad de corrección rápida',                    ok: ind.has('urgencia') },
+  ];
+  const cl = document.getElementById('criteria-list');
+  cl.innerHTML = criteria.map(c => `
+    <div class="crit-item ${c.ok ? 'ok' : ''}">
+      <div class="crit-check">${c.ok ? '✓' : '·'}</div>
+      <div class="crit-text">${c.label}</div>
+    </div>`).join('');
+
+  // Alerts
+  const al = document.getElementById('s2-alerts');
+  if (res === 'CONTRAINDICADO') {
+    al.innerHTML = alert_html('danger', 'No administrar Ferinject®. Manejar anemia con tratamiento alternativo según etiología.');
+  } else if (ind.has('bypass')) {
+    al.innerHTML = alert_html('warning', 'Cirugía metabólica: riesgo aumentado de hipofosfatemia sintomática. Controlar fosfato sérico antes y después de cada dosis.');
+    if (canCalc) al.innerHTML += alert_html('success', 'Paciente candidata. Proceda al cálculo de dosis con el peso pregestacional.');
+  } else if (canCalc) {
+    al.innerHTML = alert_html('success', 'Paciente candidata. Proceda al cálculo de dosis con el peso pregestacional.');
+  } else {
+    al.innerHTML = '';
+  }
+
+  document.getElementById('btn-s2').disabled = !canCalc;
+}
+
+// ─── Dosificación ─────────────────────────────────────────────────────────────
+
+// Tabla 1 oficial
+function calcHierroTotal(peso, hb) {
+  if (!peso || !hb) return null;
+  if (hb < 10) {
+    if (peso < 35) return Math.round(30 * peso);
+    if (peso < 70) return 1500;
+    return 2000;
+  }
+  if (hb < 14) {
+    if (peso < 35) return Math.round(15 * peso);
+    if (peso < 70) return 1000;
+    return 1500;
+  }
+  if (peso < 35) return Math.round(15 * peso);
+  return 500;
+}
+
+// Tabla 2: inyección IV directa
+function tiempoInyeccion(dosis) {
+  if (dosis <= 200) return 'Sin tiempo mínimo prescrito';
+  if (dosis <= 500) return `${Math.ceil(dosis/100)} min (100 mg Fe/min)`;
+  return '≥ 15 min';
+}
+
+// Tabla 3: perfusión IV
+function datosPerfusion(dosis) {
+  if (dosis <= 200) return { sf: '50 mL', tiempo: 'Sin tiempo mínimo prescrito' };
+  if (dosis <= 500) return { sf: '100 mL', tiempo: '≥ 6 min' };
+  return { sf: '250 mL', tiempo: '≥ 15 min' };
+}
+
+function volML(dosis) { return `${dosis / 50} mL`; }
+
+function setVia(v) {
+  state.via = v;
+  document.getElementById('via-perf').classList.toggle('active', v === 'perfusion');
+  document.getElementById('via-inj').classList.toggle('active',  v === 'inyeccion');
+  calcDosis();
+}
+
+function calcDosis() {
+  state.peso = parseFloat(document.getElementById('peso').value) || null;
+  const { peso, hb, via } = state;
+
+  // Highlight tabla 1
+  ['t1r1','t1r2','t1r3'].forEach(id => document.getElementById(id).classList.remove('active-row'));
+  if (hb !== null) {
+    if (hb < 10)       document.getElementById('t1r1').classList.add('active-row');
+    else if (hb < 14)  document.getElementById('t1r2').classList.add('active-row');
+    else               document.getElementById('t1r3').classList.add('active-row');
+  }
+
+  const hint = document.getElementById('dosis-hint');
+  const res  = document.getElementById('dosis-result');
+  const vig  = document.getElementById('dosis-vigilancia');
+  const seg  = document.getElementById('dosis-seguimiento');
+
+  if (!peso) {
+    hint.style.display = 'flex';
+    res.innerHTML = vig.innerHTML = seg.innerHTML = '';
+    return;
+  }
+  hint.style.display = 'none';
+
+  const hierroTotal = calcHierroTotal(peso, hb);
+  if (!hierroTotal) { res.innerHTML = ''; return; }
+
+  const maxPorDosis = via === 'inyeccion'
+    ? Math.min(15 * peso, 1000)
+    : Math.min(20 * peso, 1000);
+
+  const n = Math.ceil(hierroTotal / maxPorDosis);
+  const d1 = Math.min(hierroTotal, Math.round(maxPorDosis));
+  const d2 = n > 1 ? hierroTotal - d1 : null;
+
+  // Build HTML
+  let html = `
+  <div class="res-card" style="border-color:rgba(15,122,78,.22);background:rgba(15,122,78,.05)">
+    <div class="res-card-title" style="color:var(--greenL)">Hierro total necesario (Tabla 1)</div>
+    <div style="font-family:var(--mono);font-size:38px;font-weight:900;color:var(--text);margin-bottom:4px">${hierroTotal} mg</div>
+    <div style="font-size:12px;color:var(--muted)">Peso ${peso} kg · Hb ${hb} g/dL</div>
+    <div style="margin-top:10px;font-size:12.5px;color:var(--soft)">
+      Vía seleccionada: <strong style="color:var(--text)">${via === 'perfusion' ? 'Perfusión IV' : 'Inyección IV'}</strong>
+      — Máx. ${via === 'perfusion' ? 20 : 15} mg/kg/dosis
+      — Dosis máx. ${Math.round(maxPorDosis)} mg
+    </div>
+  </div>
+
+  <div class="res-card" style="border-color:rgba(192,21,42,.22);background:rgba(192,21,42,.04)">
+    <div class="res-card-title" style="color:var(--accent)">Plan de administración — ${n} dosis</div>
+    ${dosisSectionHTML(d1, 1, n, via, false)}
+    ${d2 ? `<div class="dosis2-sep">${dosisSectionHTML(d2, 2, n, via, true)}</div>` : ''}
+  </div>`;
+
+  res.innerHTML = html;
+
+  // Vigilancia
+  vig.innerHTML = `
+  <div class="res-card" style="border-color:rgba(217,119,6,.3);background:rgba(217,119,6,.06)">
+    <div class="res-card-title" style="color:var(--amberL)">Vigilancia y seguridad</div>
+    ${alert_html('warning','Administrar solo con personal capacitado para manejo de anafilaxia y equipo de reanimación disponible. No se requiere dosis de prueba (ficha técnica sección 4.2).')}
+    <div style="font-size:13px;color:var(--soft);line-height:1.85;margin-top:8px">
+      <div>👁&nbsp; Observar ≥ <strong style="color:var(--text)">30 minutos</strong> post-infusión</div>
+      <div style="margin-top:4px">⚠&nbsp; Suspender inmediatamente ante signos de hipersensibilidad</div>
+      <div style="margin-top:4px">💉&nbsp; Tener adrenalina 1:1.000, antihistamínico y corticoide disponibles</div>
+      <div style="margin-top:4px">🚫&nbsp; Solo vía IV — no SC ni IM</div>
+      <div>📊&nbsp; <strong style="color:var(--text)">Hipofosfatemia sintomática</strong> — vigilar fosfato sérico en poblaciones de riesgo: <span style="color:var(--text)">cirugía metabólica previa, hiperemesis gravídica o bajo peso pregestacional</span>. Presenta como fatiga, mialgias o dolor óseo progresivo</div>
+    </div>
+  </div>`;
+
+  // Seguimiento
+  seg.innerHTML = `
+  <div class="res-card" style="border-color:var(--border2);background:transparent">
+    <div class="res-card-title" style="color:var(--soft)">Evaluación post-reposición — Paso 3 (ficha técnica)</div>
+    <div style="font-size:13px;color:var(--soft);line-height:1.85">
+      <div>📅&nbsp; Reevaluar Hb <strong style="color:var(--text)">a las 4 semanas</strong> de la última dosis</div>
+      <div style="margin-top:4px">📈&nbsp; Respuesta esperada: Hb ↑ 1–2 g/dL en 2–4 semanas</div>
+      <div style="margin-top:4px">🔁&nbsp; Si persiste déficit: recalcular con Tabla 1 y administrar nueva dosis</div>
+      <div style="margin-top:4px">🩺&nbsp; Posparto: completar reservas con hierro oral ≥ 3 meses</div>
+    </div>
+  </div>`;
+}
+
+function dosisSectionHTML(dosis, num, total, via, isSecond) {
+  const perf = via === 'perfusion' ? datosPerfusion(dosis) : null;
+  const label = total > 1 ? (isSecond ? `DOSIS 2 — Mínimo 7 días después` : `DOSIS 1 — Día 1`) : 'DOSIS ÚNICA';
+
+  let rxLine = '';
+  if (via === 'perfusion') {
+    rxLine = `Ferinject® ${dosis} mg (${volML(dosis)}) en ${perf.sf} SF 0.9%\nInfundir en ${perf.tiempo}`;
+  } else {
+    rxLine = `Ferinject® ${dosis} mg (${volML(dosis)}) IV directa sin diluir\nAdministrar en ${tiempoInyeccion(dosis)}`;
+  }
+  if (isSecond) rxLine += `\nAdministrar ≥ 7 días tras Dosis 1`;
+
+  return `
+    ${isSecond ? `<div class="dosis2-title">${label} <span style="font-weight:400;color:var(--muted)"></span></div>` : `<div style="font-size:12px;color:var(--soft);font-weight:700;margin-bottom:8px">${label}</div>`}
+    <div class="pill"><span class="pill-label">Hierro a administrar</span><span class="pill-val hi">${dosis} mg</span></div>
+    <div class="pill"><span class="pill-label">Volumen Ferinject (50 mg/mL)</span><span class="pill-val hi">${volML(dosis)}</span></div>
+    ${via === 'perfusion' ? `
+    <div class="pill"><span class="pill-label">Diluir en SF 0.9%</span><span class="pill-val">≤ ${perf.sf}</span></div>
+    <div class="pill"><span class="pill-label">Tiempo mínimo de infusión</span><span class="pill-val">${perf.tiempo}</span></div>
+    ` : `
+    <div class="pill"><span class="pill-label">Tiempo mínimo de inyección</span><span class="pill-val">${tiempoInyeccion(dosis)}</span></div>
+    `}
+    <div class="rx-box">
+      <div class="rx-label">PRESCRIPCIÓN</div>${rxLine}
+    </div>`;
+}
+
+function alert_html(type, msg) {
+  const icons = { info:'ℹ', warning:'▲', danger:'✕', success:'✓' };
+  return `<div class="alert alert-${type}"><div class="alert-icon">${icons[type]}</div><div>${msg}</div></div>`;
+}
+
+// Init
+updateScreening();
+</script>
+</body>
+</html>
